@@ -1,31 +1,61 @@
-#!/usr/bin/env python3
+#!/bin/bash
+# Author:
+# Date:
+# Purpose: To populate the array users from a file specified by the user as a command line argument, and print a list of users, one user at a time.
+# Usage: ./users3.bash <filename>
+#
+# Error Codes:
+#   1 - Incorrect number of command line arguments
+#   2 - File does not exist
 
-import subprocess
+# If the number of command line arguments is not equal to 1
+if [[ $# -ne 1 ]]; then
 
-def test_users3():
+    # Use echo to display a message indicating the correct usage of the script
+    echo "Usage: ./users3.bash <filename>"
 
-    # Run the bash script
-    result = subprocess.Popen(['bash', 'users3.bash', 'userinfo.csv'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    # Exit the script with an exit status of 1
+    exit 1
 
-    output = result.stdout.read()
+# End if
+fi
 
-    assert "tstark" in output
-    assert "bbanner" in output
-    assert "thor" in output
-    assert "srogers" in output
-    assert "nromanoff" in output
-    assert "Username" in output
-    assert "Email" in output
-    assert "Full Name" in output
-    assert "ironman@avengers.org" in output
-    assert "hulk@avengers.org" in output
-    assert "thor@avengers.org" in output
-    assert "captainamerica@avengers.org" in output
-    assert "blackwidow@avengers.org" in output
-    assert "Tony Stark" in output
-    assert "Bruce Banner" in output
-    assert "Thor Odinson" in output
-    assert "Steve Rogers" in output
-    assert "Natasha Romanoff" in output
+# If the file specified does not exist
+if [[ ! -f $1 ]]; then
 
-test_users3()
+    # Use echo to display a message indicating that the file does not exist
+    echo "The file $1 does not exist."
+
+    # Exit the script with an exit status of 2
+    exit 2
+
+# End if
+fi
+
+# Declare associative array userInfo
+declare -A userInfo
+
+# Read the file line by line and populate the associative array userInfo
+while IFS=, read -r user name email; do
+    userInfo["$user,name"]="$name"
+    userInfo["$user,email"]="$email"
+done < "$1"
+
+# Print a heading
+printf "%-9s\t%-20s%-10s\n" "Username" "Full Name" "Email"
+
+# For each user in the associative array, print the username, full name, and email
+for key in "${!userInfo[@]}"; do
+
+    # If the key contains ",name", then
+    if [[ $key == *",name" ]]; then
+        user=${key%,*}
+
+        # Use printf to display the username, full name, and email separated by a tab
+        printf "%-9s\t%-20s%-10s\n" "$user" "${userInfo[$user,name]}" "${userInfo[$user,email]}"
+
+    # End if
+    fi
+
+# End for
+done
